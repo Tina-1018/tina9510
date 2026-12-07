@@ -1,0 +1,41 @@
+{
+  "last_updated": "2026-12-07 10:20",
+  "items": [
+    {
+      "title": "ATLife 臺灣輔具暨長期照護大展",
+      "start_date": "2027-05-14",
+      "end_date": "2027-05-17",
+      "region": "國內",
+      "location": "台北南港展覽館 1 館",
+      "categories": ["輔具", "長照"],
+      "url": "https://www.chanchao.com.tw/ATLife/"
+    },
+    {
+      "title": "Medical Taiwan 台灣國際醫療暨健康照護展",
+      "start_date": "2027-06-18",
+      "end_date": "2027-06-20",
+      "region": "國內",
+      "location": "台北南港展覽館 2 館",
+      "categories": ["智慧醫療", "遠距醫療", "輔具"],
+      "url": "https://www.medicaltaiwan.com.tw/"
+    },
+    {
+      "title": "REHACARE International 德國杜塞道夫國際身障與復健輔具展",
+      "start_date": "2027-09-22",
+      "end_date": "2027-09-25",
+      "region": "國外",
+      "location": "德國 杜塞道夫展覽中心",
+      "categories": ["輔具", "長照"],
+      "url": "https://www.rehacare.com/"
+    },
+    {
+      "title": "HIMSS Global Health Conference & Exhibition",
+      "start_date": "2027-03-08",
+      "end_date": "2027-03-12",
+      "region": "國外",
+      "location": "美國 拉斯維加斯",
+      "categories": ["智慧醫療", "遠距醫療"],
+      "url": "https://www.himss.org/"
+    }
+  ]
+}
