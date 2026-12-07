@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全球智慧醫療與長照輔具展覽情報網</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-teal-700 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold tracking-wide">全球智慧醫療與長照輔具展覽情報</h1>
+        <p class="text-teal-100 text-sm mt-1">自動彙整國內外最新展會資訊・每日定時更新</p>
+      </div>
+      <div class="mt-3 md:mt-0 text-xs bg-teal-800 px-3 py-1.5 rounded-full text-teal-100">
+        系統最後自動更新：<span id="last-updated">2026-12-07 04:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 篩選控制面板 -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-6 space-y-4">
+      
+      <!-- 第一排：地區與關鍵字 -->
+      <div class="flex flex-col md:flex-row gap-4 justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="text-sm font-semibold text-slate-600">舉辦地區：</span>
+          <div class="inline-flex rounded-lg bg-slate-100 p-1" id="region-filters">
+            <button data-region="ALL" class="region-btn active px-4 py-1.5 rounded-md text-sm font-medium bg-white text-teal-700 shadow-sm">全部</button>
+            <button data-region="國內" class="region-btn px-4 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-900">國內 (台灣)</button>
+            <button data-region="國外" class="region-btn px-4 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-900">國外 (國際)</button>
+          </div>
+        </div>
+
+        <div class="relative w-full md:w-72">
+          <input type="text" id="search-input" placeholder="搜尋展覽名稱、城市或國家..." 
+                 class="w-full pl-3 pr-10 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-teal-500">
+        </div>
+      </div>
+
+      <!-- 第二排：四大領域標籤篩選 -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+        <span class="text-sm font-semibold text-slate-600 mr-1">專業領域：</span>
+        <button data-cat="輔具" class="cat-btn px-3 py-1 rounded-full text-sm border border-teal-600 bg-teal-600 text-white transition">輔具</button>
+        <button data-cat="長照" class="cat-btn px-3 py-1 rounded-full text-sm border border-teal-600 bg-teal-600 text-white transition">長照</button>
+        <button data-cat="遠距醫療" class="cat-btn px-3 py-1 rounded-full text-sm border border-teal-600 bg-teal-600 text-white transition">遠距醫療</button>
+        <button data-cat="智慧醫療" class="cat-btn px-3 py-1 rounded-full text-sm border border-teal-600 bg-teal-600 text-white transition">智慧醫療</button>
+        <button id="reset-filters" class="ml-auto text-xs text-slate-500 hover:text-teal-700 underline">重設篩選條件</button>
+      </div>
+    </div>
+
+    <!-- 結果統計 -->
+    <div class="mb-4 text-sm text-slate-600">
+      共找到 <span id="result-count" class="font-bold text-teal-700">0</span> 場符合條件的展覽
+    </div>
+
+    <!-- 展覽卡片列表 -->
+    <div id="exhibition-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- 由 JavaScript 動態渲染 -->
+    </div>
+  </main>
+
+  <script>
+    // 實際部署時可替換為 fetch('./exhibitions.json') 讀取自動爬蟲產出的資料
+    const exhibitionsData = [
+      {
+        title: "ATLife 臺灣輔具暨長期照護大展",
+        start_date: "2027-05-14",
+        end_date: "2027-05-17",
+        region: "國內",
+        location: "台北南港展覽館 1 館",
+        categories: ["輔具", "長照"],
+        url: "https://www.chanchao.com.tw/ATLife/"
+      },
+      {
+        title: "Medical Taiwan 台灣國際醫療暨健康照護展",
+        start_date: "2027-06-18",
+        end_date: "2027-06-20",
+        region: "國內",
+        location: "台北南港展覽館 2 館",
+        categories: ["智慧醫療", "遠距醫療", "輔具"],
+        url: "https://www.medicaltaiwan.com.tw/"
+      },
+      {
+        title: "REHACARE International 德國杜塞道夫國際身障與復健輔具展",
+        start_date: "2027-09-22",
+        end_date: "2027-09-25",
+        region: "國外",
+        location: "德國 杜塞道夫展覽中心",
+        categories: ["輔具", "長照"],
+        url: "https://www.rehacare.com/"
+      },
+      {
+        title: "HIMSS Global Health Conference & Exhibition",
+        start_date: "2027-03-08",
+        end_date: "2027-03-12",
+        region: "國外",
+        location: "美國 拉斯維加斯",
+        categories: ["智慧醫療", "遠距醫療"],
+        url: "https://www.himss.org/"
+      },
+      {
+        title: "CareTEX 東京國際照護與銀髮產業展",
+        start_date: "2027-02-24",
+        end_date: "2027-02-26",
+        region: "國外",
+        location: "日本 東京 Big Sight",
+        categories: ["長照", "輔具", "遠距醫療"],
+        url: "http://caretex.jp/"
+      },
+      {
+        title: "台灣醫療科技展 Healthcare+ Expo Taiwan",
+        start_date: "2027-12-02",
+        end_date: "2027-12-05",
+        region: "國內",
+        location: "台北南港展覽館 1、2 館",
+        categories: ["智慧醫療", "遠距醫療"],
+        url: "https://expo.taiwan-healthcare.org/"
+      }
+    ];
+
+    let selectedRegion = "ALL";
+    let selectedCategories = new Set(["輔具", "長照", "遠距醫療", "智慧醫療"]);
+    let searchQuery = "";
+
+    const gridEl = document.getElementById("exhibition-grid");
+    const countEl = document.getElementById("result-count");
+
+    function renderCards() {
+      const filtered = exhibitionsData
+        .filter(item => {
+          const matchRegion = selectedRegion === "ALL" || item.region === selectedRegion;
+          const matchCat = item.categories.some(cat => selectedCategories.has(cat));
+          const matchQuery = item.title.toLowerCase().includes(searchQuery) || 
+                             item.location.toLowerCase().includes(searchQuery);
+          return matchRegion && matchCat && matchQuery;
+        })
+        .sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+
+      countEl.textContent = filtered.length;
+      gridEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">找不到符合條件的展覽，請嘗試放寬篩選條件。</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const badgeColor = item.region === "國內" ? "bg-emerald-100 text-emerald-800" : "bg-indigo-100 text-indigo-800";
+        const tagsHtml = item.categories.map(cat => 
+          `<span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-medium">#${cat}</span>`
+        ).join("");
+
+        const card = `
+          <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeColor}">${item.region}</span>
+                <span class="text-xs text-slate-500 font-mono">${item.start_date} ~ ${item.end_date}</span>
+              </div>
+              <h2 class="text-lg font-bold text-slate-800 leading-snug mb-2">${item.title}</h2>
+              <p class="text-sm text-slate-600 mb-4 flex items-center">
+                <span class="mr-1.5">📍</span>${item.location}
+              </p>
+            </div>
+            <div>
+              <div class="flex flex-wrap gap-1.5 mb-4">${tagsHtml}</div>
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer" 
+                 class="block w-full text-center py-2 px-4 bg-teal-50 hover:bg-teal-600 text-teal-700 hover:text-white font-medium text-sm rounded-lg transition">
+                前往展覽官網 ↗
+              </a>
+            </div>
+          </article>
+        `;
+        gridEl.insertAdjacentHTML("beforeend", card);
+      });
+    }
+
+    // 地區切換事件
+    document.querySelectorAll(".region-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        document.querySelectorAll(".region-btn").forEach(b => {
+          b.classList.remove("bg-white", "text-teal-700", "shadow-sm");
+          b.classList.add("text-slate-600");
+        });
+        e.target.classList.add("bg-white", "text-teal-700", "shadow-sm");
+        e.target.classList.remove("text-slate-600");
+        selectedRegion = e.target.dataset.region;
+        renderCards();
+      });
+    });
+
+    // 領域多選事件
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const cat = e.target.dataset.cat;
+        if (selectedCategories.has(cat)) {
+          selectedCategories.delete(cat);
+          e.target.classList.remove("bg-teal-600", "text-white");
+          e.target.classList.add("bg-white", "text-teal-700");
+        } else {
+          selectedCategories.add(cat);
+          e.target.classList.add("bg-teal-600", "text-white");
+          e.target.classList.remove("bg-white", "text-teal-700");
+        }
+        renderCards();
+      });
+    });
+
+    // 搜尋輸入事件
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderCards();
+    });
+
+    // 重設篩選
+    document.getElementById("reset-filters").addEventListener("click", () => {
+      selectedRegion = "ALL";
+      selectedCategories = new Set(["輔具", "長照", "遠距醫療", "智慧醫療"]);
+      searchQuery = "";
+      document.getElementById("search-input").value = "";
+      document.querySelectorAll(".region-btn").forEach((b, idx) => {
+        b.classList.toggle("bg-white", idx === 0);
+        b.classList.toggle("text-teal-700", idx === 0);
+        b.classList.toggle("shadow-sm", idx === 0);
+        b.classList.toggle("text-slate-600", idx !== 0);
+      });
+      document.querySelectorAll(".cat-btn").forEach(b => {
+        b.classList.add("bg-teal-600", "text-white");
+        b.classList.remove("bg-white", "text-teal-700");
+      });
+      renderCards();
+    });
+
+    // 初始渲染
+    renderCards();
+  </script>
+</body>
+</html>
